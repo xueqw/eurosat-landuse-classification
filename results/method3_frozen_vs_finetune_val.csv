@@ -1,0 +1,3 @@
+variant,trained parameters,best val accuracy,best val macro F1
+frozen backbone (train last layer only),5130,0.9088888888888889,0.9048166514882603
+full fine-tuning (final),11181642,0.9888888888888889,0.9885000091162635

@@ -1,0 +1,14 @@
+{
+  "method": "Method 3: ResNet-18 transfer learning (ImageNet, full fine-tuning)",
+  "accuracy": 0.9862,
+  "macro_precision": 0.9864,
+  "macro_recall": 0.9853,
+  "macro_f1": 0.9858,
+  "n_test": 4050,
+  "input_size": 128,
+  "n_parameters": 11181642,
+  "best_epoch": 12,
+  "train_seconds": 866.0,
+  "predict_ms_per_image": 0.883,
+  "device": "mps"
+}
