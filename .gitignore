@@ -15,3 +15,5 @@ kaggle.json
 # Word/PDF reports are submitted on Canvas; only the scripts that build them are kept
 reports/**/*.pdf
 reports/**/*.docx
+reports/**/*.pptx
+reports/presentation/speaker_script.md
