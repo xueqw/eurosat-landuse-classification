@@ -1,0 +1,4 @@
+method,trained parameters / size,training time (s),prediction (ms / image),device
+M1: HOG+LBP+colour SVM,"14,505 support vectors x 1,828 features",83.3,13.332,CPU
+M2: small CNN (scratch),"1,175,786 parameters",609.8,0.206,mps
+M3: ResNet-18 fine-tuned,"11,181,642 parameters",866.0,0.883,mps

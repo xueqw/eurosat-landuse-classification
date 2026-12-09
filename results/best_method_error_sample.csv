@@ -1,0 +1,16 @@
+,path,true_name,pred_name,confidence
+0,data/EuroSAT_RGB/PermanentCrop/PermanentCrop_985.jpg,PermanentCrop,HerbaceousVegetation,0.8760898
+1,data/EuroSAT_RGB/PermanentCrop/PermanentCrop_1073.jpg,PermanentCrop,AnnualCrop,0.7957005
+2,data/EuroSAT_RGB/PermanentCrop/PermanentCrop_2411.jpg,PermanentCrop,HerbaceousVegetation,0.8588267
+3,data/EuroSAT_RGB/Pasture/Pasture_1545.jpg,Pasture,AnnualCrop,0.7689721
+4,data/EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_310.jpg,HerbaceousVegetation,Forest,0.83979446
+5,data/EuroSAT_RGB/AnnualCrop/AnnualCrop_192.jpg,AnnualCrop,PermanentCrop,0.99786
+6,data/EuroSAT_RGB/PermanentCrop/PermanentCrop_1013.jpg,PermanentCrop,AnnualCrop,0.99725395
+7,data/EuroSAT_RGB/PermanentCrop/PermanentCrop_7.jpg,PermanentCrop,AnnualCrop,0.61599344
+8,data/EuroSAT_RGB/Residential/Residential_1388.jpg,Residential,Industrial,0.9791733
+9,data/EuroSAT_RGB/Pasture/Pasture_1827.jpg,Pasture,Forest,0.9845718
+10,data/EuroSAT_RGB/AnnualCrop/AnnualCrop_238.jpg,AnnualCrop,PermanentCrop,0.74256516
+11,data/EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2568.jpg,HerbaceousVegetation,PermanentCrop,0.84349394
+12,data/EuroSAT_RGB/Pasture/Pasture_1661.jpg,Pasture,Forest,0.6366834
+13,data/EuroSAT_RGB/Pasture/Pasture_1195.jpg,Pasture,HerbaceousVegetation,0.8782312
+14,data/EuroSAT_RGB/Pasture/Pasture_474.jpg,Pasture,AnnualCrop,0.5283046

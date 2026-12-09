@@ -1,0 +1,26 @@
+,count
+PermanentCrop -> HerbaceousVegetation,7
+PermanentCrop -> AnnualCrop,6
+Highway -> River,5
+Pasture -> AnnualCrop,5
+AnnualCrop -> PermanentCrop,3
+Pasture -> HerbaceousVegetation,3
+Residential -> Industrial,3
+HerbaceousVegetation -> Pasture,2
+HerbaceousVegetation -> Forest,2
+Industrial -> Residential,2
+Pasture -> Forest,2
+SeaLake -> River,2
+SeaLake -> HerbaceousVegetation,2
+AnnualCrop -> Highway,1
+AnnualCrop -> SeaLake,1
+AnnualCrop -> River,1
+AnnualCrop -> Pasture,1
+HerbaceousVegetation -> PermanentCrop,1
+HerbaceousVegetation -> AnnualCrop,1
+Highway -> HerbaceousVegetation,1
+Industrial -> PermanentCrop,1
+PermanentCrop -> Industrial,1
+River -> SeaLake,1
+River -> AnnualCrop,1
+River -> Highway,1

@@ -1,0 +1,4 @@
+method,accuracy,macro_precision,macro_recall,macro_f1
+M3: ResNet-18 fine-tuned,0.9862,0.9864,0.9853,0.9858
+M2: small CNN (scratch),0.98,0.9798,0.9789,0.9793
+M1: HOG+LBP+colour SVM,0.8553,0.851,0.8484,0.849

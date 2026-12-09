@@ -1,0 +1,11 @@
+,M1: HOG+LBP+colour SVM,M2: small CNN (scratch),M3: ResNet-18 fine-tuned
+AnnualCrop,0.8168,0.978,0.9779
+Forest,0.9778,0.9956,0.9956
+HerbaceousVegetation,0.789,0.9647,0.9791
+Highway,0.7599,0.9907,0.9893
+Industrial,0.9426,0.98,0.9907
+Pasture,0.8041,0.9696,0.9781
+PermanentCrop,0.6943,0.9543,0.9744
+Residential,0.9168,0.9911,0.9944
+River,0.8086,0.976,0.9854
+SeaLake,0.98,0.9933,0.9933
