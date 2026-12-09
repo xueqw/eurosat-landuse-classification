@@ -1,0 +1,13 @@
+{
+  "method": "Method 2: small CNN from scratch",
+  "accuracy": 0.98,
+  "macro_precision": 0.9798,
+  "macro_recall": 0.9789,
+  "macro_f1": 0.9793,
+  "n_test": 4050,
+  "n_parameters": 1175786,
+  "best_epoch": 25,
+  "train_seconds": 609.8,
+  "predict_ms_per_image": 0.206,
+  "device": "mps"
+}

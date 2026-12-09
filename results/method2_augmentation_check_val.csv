@@ -1,0 +1,3 @@
+setting,best val accuracy,best val macro F1,final train loss
+with flips + rotations (final),0.9755555555555555,0.9750280838950051,0.04870748703126554
+no augmentation,0.9772839506172839,0.9766195520279395,0.014130350091943035
