@@ -1,0 +1,4 @@
+method,n_images,model_file_mb,cpu_ms_per_image,peak_memory_mb_after_loading,peak_memory_mb_during_inference,test macro F1 (%),parameters / size
+method1,4050,204.39,17.328,585.0,731.7,84.89999999999999,"14,505 support vectors"
+method2,4050,4.51,1.193,288.9,1132.9,97.92999999999999,"1,175,786 parameters"
+method3,4050,42.73,9.81,453.8,1905.8,98.58,"11,181,642 parameters"

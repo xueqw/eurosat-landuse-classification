@@ -25,6 +25,9 @@ accuracy and macro-averaged precision, recall and F1-score.
 | `03_method2_small_cnn.ipynb` | **Method 2** — small VGG-style CNN trained from scratch (+ augmentation check) |
 | `04_method3_resnet18.ipynb` | **Method 3** — ImageNet-pre-trained ResNet-18, fully fine-tuned (+ frozen-backbone comparison) |
 | `05_comparison_and_error_analysis.ipynb` | Comparison table and plots, per-class F1, cost, error analysis of the best method |
+| `06_bonus_ablation_method1.ipynb` | Bonus: Method 1 ablation (remove HOG, LBP or colour one at a time) |
+| `07_bonus_robustness_efficiency.ipynb` | Bonus: robustness to 4 image corruptions; size, CPU time and memory of all methods |
+| `bonus_utils.py`, `bonus_efficiency_probe.py` | Helpers for the bonus notebooks (model definitions, per-method efficiency probe) |
 | `common.py` | Shared helpers: download, fixed split, metric function |
 | `train_utils.py` | PyTorch helpers for Methods 2 and 3: in-memory data, augmentation, training loop, prediction |
 | `download_data.py` | One-line data download |

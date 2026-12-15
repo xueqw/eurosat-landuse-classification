@@ -753,9 +753,83 @@ bullet("In the first draft of train_utils.py the learning rate was logged after 
        "start of each epoch.", "Wrong value logged. ")
 bullet(AI_ERROR_CASE, "Midterm stage. ")
 
+
+ABLATION_TEXT = ("Colour is the most important design choice: removing it costs about 8 points of validation macro F1, "
+    "and removing LBP costs about 2.6 points. Removing HOG does the opposite: macro F1 rises by 4.7 points to "
+    "90.42 % with only 64 of the 1,828 dimensions, and training takes 3 s instead of about 5 minutes. This confirms "
+    "the hypothesis of my midterm report: after standardisation HOG makes up 96 % of the dimensions and dominates "
+    "the RBF kernel's distance, drowning out the more useful colour and texture information. So the Method 1 in the "
+    "main comparison is not the best possible hand-crafted baseline. A colour + LBP SVM would still be about 7 points "
+    "below the two CNNs on the validation split (97.5 % and 98.9 % macro F1), so the ranking does not change. "
+    "I report this as a finding instead of replacing Method 1 after the main comparison was done.")
+ROBUST_TEXT = ("Brightness and occlusion separate the methods clearly. Method 3 loses only 6.2 and 7.7 points of macro F1, "
+    "Method 2 loses 27.5 and 30.6, and Method 1 loses 9.8 and 61.1. Occlusion hurts Method 1 most because the grey "
+    "square changes the colour histograms that it relies on most (see the ablation), while the CNNs still use the "
+    "86 % of the image that is visible. Brightness hurts the from-scratch CNN more than the SVM: Method 2 has only "
+    "seen EuroSAT's exposure range, while ResNet-18 was pre-trained on photos with very varied exposure. Noise and "
+    "blur break all three models (macro F1 3–11 % under noise, 15–41 % under blur): at 64 × 64 px with 10 m pixels, "
+    "a 1.5 px blur removes the fine texture that all methods depend on, and noise with a standard deviation of 0.08 "
+    "is large compared with the subtle differences between vegetation classes. Method 3 is the best under every "
+    "corruption, while Methods 1 and 2 swap places under brightness and blur. None of the models was trained with "
+    "noise or blur augmentation; adding it is the obvious next step.")
+EFF_TEXT = ("Method 2 is by far the cheapest: a 4.5 MB file and 1.2 ms per image on the CPU, about 8× faster than Method 3 "
+    "and 15× faster than Method 1, for 0.65 points less macro F1 than Method 3. Method 3 is about 10× larger (42.7 MB) "
+    "and 8× slower than Method 2 because it has 11.2 M parameters and works on 128 × 128 inputs. Method 1 is the worst "
+    "trade-off: its model is 14,505 stored training feature vectors (204 MB, larger than the ResNet), and every "
+    "prediction must first compute HOG and LBP features and then compare the image with all support vectors "
+    "(17.3 ms per image), while being 13 points less accurate. Peak memory during inference was 732 MB (Method 1), "
+    "1,133 MB (Method 2) and 1,906 MB (Method 3). For the CNNs this includes the PyTorch runtime and is dominated by "
+    "the activations of a batch of 256 images, so it would be much lower with smaller batches. Trade-off: to label a "
+    "large image archive, Method 2 gives nearly the best accuracy at the lowest cost; Method 3 is worth its extra "
+    "cost when robustness matters (bonus item 5).")
 # ---------- 12. Bonus ----------
+abl = pd.read_csv(RES + "bonus_ablation_method1_val.csv")
+rob = pd.read_csv(RES + "bonus_robustness_test.csv")
+eff = pd.read_csv(RES + "bonus_efficiency.csv")
+rf1 = rob.pivot(index="corruption", columns="method", values="macro_f1") * 100
+CORR_ORDER = ["clean", "Gaussian noise", "Gaussian blur", "Brightness x1.5", "Occlusion 24x24"]
+rf1 = rf1.loc[CORR_ORDER]
 heading("12. Bonus Claims", level=1)
-para("I am not claiming any bonus items for this project.")
+para("I claim three bonus items. All of them reuse the trained models and the fixed split; their code and "
+     "saved outputs are in the repository.")
+
+heading("Bonus item (6): Ablation study", level=2)
+para("Evidence: 06_bonus_ablation_method1.ipynb, results/bonus_ablation_method1_val.csv. In Method 1 I "
+     "removed each of its three feature groups (HOG, LBP, colour) one at a time and kept everything else "
+     "fixed (StandardScaler, RBF SVM, C = 3, same split). Settings are compared on the validation split.")
+caption("Table 14. Method 1 ablation (validation split)")
+table([["Setting", "Dims", "Accuracy (%)", "Macro F1 (%)", "Change in macro F1 (points)"]] +
+      [[r.setting, str(r.dims), pct(r.accuracy), pct(r.macro_f1),
+        "—" if i == 0 else f"{r._8:+.2f}"] for i, r in enumerate(abl.itertuples())],
+      widths=[2.3, 0.7, 1.1, 1.1, 1.3])
+para(ABLATION_TEXT)
+
+heading("Bonus item (5): Robustness test", level=2)
+para("Evidence: 07_bonus_robustness_efficiency.ipynb (Sections 1–2), results/bonus_robustness_test.csv. The "
+     "4,050 test images were corrupted in four ways: additive Gaussian noise (standard deviation 0.08 of the "
+     "intensity range), Gaussian blur (radius 1.5 px), brightness × 1.5 (over-exposure, clipped) and a grey "
+     "24 × 24 px occluding square at a random position. The same corrupted images were given to all three "
+     "trained models; nothing was retrained.")
+figure(RES + "bonus_corruption_examples.png", 6.0, "Figure 11. Two test images under each corruption.")
+caption("Table 15. Test macro F1 (%) on clean and corrupted images; change from clean in brackets")
+table([["Test images", "Method 1", "Method 2", "Method 3"]] +
+      [[c] + [f"{rf1.loc[c, m]:.2f}" + ("" if c == "clean" else f" ({rf1.loc[c, m] - rf1.loc['clean', m]:+.1f})")
+              for m in ["Method 1", "Method 2", "Method 3"]] for c in CORR_ORDER],
+      widths=[1.8, 1.5, 1.5, 1.5])
+para(ROBUST_TEXT)
+
+heading("Bonus item (7): Efficiency analysis", level=2)
+para("Evidence: 07_bonus_robustness_efficiency.ipynb (Section 3), bonus_efficiency_probe.py, "
+     "results/bonus_efficiency.csv. Each method was measured in its own fresh Python process on the same CPU "
+     "(Apple M5, all cores), predicting all 4,050 test images: model size on disk, CPU inference time per "
+     "image (for Method 1 including feature extraction) and the peak resident memory of the process.")
+caption("Table 16. Size, CPU inference time and peak memory, with test macro F1")
+table([["Method", "Model size", "File size (MB)", "CPU time / image (ms)", "Peak memory (MB)", "Macro F1 (%)"]] +
+      [[f"Method {i + 1}", r["parameters / size"], f"{r.model_file_mb:.1f}", f"{r.cpu_ms_per_image:.2f}",
+        f"{r.peak_memory_mb_during_inference:.0f}", f"{r['test macro F1 (%)']:.2f}"] for i, r in eff.iterrows()],
+      widths=[0.8, 1.7, 0.9, 1.1, 1.0, 0.9])
+para(EFF_TEXT)
+
 
 # ---------- References ----------
 heading("References", level=1)
