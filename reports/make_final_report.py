@@ -314,8 +314,8 @@ heading("b. Why I chose this topic", level=2)
 para("Satellite imagery is one of the largest and fastest-growing sources of visual data, and most of it is "
      "never looked at by a person. I wanted a problem where computer vision does real work at a scale "
      "humans cannot. EuroSAT is also a good fit for a five-week project: it is a clean, well-documented, "
-     "fully labeled benchmark of a manageable size (27,000 small images, about 90 MB), it runs comfortably "
-     "on the free Colab GPU, and it allows a fair comparison between a traditional pipeline (hand-crafted "
+     "fully labeled benchmark of a manageable size (27,000 small images, about 90 MB), it trains in "
+     "minutes on a laptop GPU, and it allows a fair comparison between a traditional pipeline (hand-crafted "
      "colour and texture features) and deep learning. Several classes look similar from above "
      "(AnnualCrop vs. PermanentCrop, Pasture vs. HerbaceousVegetation, Highway vs. River), so the "
      "comparison should be informative rather than trivial.")
@@ -337,8 +337,8 @@ caption("Table 1. Dataset overview")
 table([
     ["Property", "Value"],
     ["Name", "EuroSAT (RGB version)"],
-    ["Source / paper", "Helber, Bischke, Dengel & Borth, IEEE JSTARS 12(7), 2019 [1]"],
-    ["Download link", "https://zenodo.org/records/7711810  (file EuroSAT_RGB.zip, 94.7 MB)"],
+    ["Source / paper", "Helber, Bischke, Dengel & Borth, IEEE JSTARS 12(7), 2019 [1]; first presented at IGARSS 2018 [2]"],
+    ["Download link", "https://zenodo.org/records/7711810  (file EuroSAT_RGB.zip, 94.7 MB) [3]"],
     ["Mirrors", "https://github.com/phelber/EuroSAT ; also built into torchvision (datasets.EuroSAT)"],
     ["License", "MIT (redistribution allowed; the repository still uses a download script, not the data)"],
     ["Imagery", "Sentinel-2 satellite, 10 m ground resolution, 34 European countries"],
@@ -350,7 +350,7 @@ table([
 ], widths=[1.7, 4.8])
 
 para("Table 2 lists every class with its number of images, measured directly from the downloaded files "
-     "(notebook cell 2).")
+     "(01_dataset_check.ipynb).")
 caption("Table 2. Classes and number of images per class")
 table([
     ["ID", "Class", "What the patch shows", "Images", "%"],
@@ -709,8 +709,9 @@ bullet("Most remaining errors are between vegetation types (Section 9a). Near-in
        "convolution of both CNNs to the 13-band EuroSAT version.", "All 13 spectral bands. ")
 bullet("Train with 1 %, 10 % and 100 % of the labels to measure when pre-training matters most, which "
        "is the practical question for new regions with few labels.", "Fewer labels. ")
-bullet("Evaluate the models under noise, blur and haze, and on another land-use dataset with "
-       "overlapping classes, to measure how well they generalise beyond EuroSAT.",
+bullet("The robustness test (bonus item 5) showed that all models fail under noise and blur. Next steps are "
+       "training with noise and blur augmentation, and testing on another land-use dataset with overlapping "
+       "classes to measure how well the models generalise beyond EuroSAT.",
        "Robustness and cross-dataset tests. ")
 bullet("Many confident errors are mixed patches. Multi-label annotations or soft labels would describe "
        "these patches better than a single class.", "Mixed patches. ")
@@ -759,14 +760,15 @@ ABLATION_TEXT = ("Colour is the most important design choice: removing it costs 
     "90.42 % with only 64 of the 1,828 dimensions, and training takes 3 s instead of about 5 minutes. This confirms "
     "the hypothesis of my midterm report: after standardisation HOG makes up 96 % of the dimensions and dominates "
     "the RBF kernel's distance, drowning out the more useful colour and texture information. So the Method 1 in the "
-    "main comparison is not the best possible hand-crafted baseline. A colour + LBP SVM would still be about 7 points "
+    "main comparison is not the best possible hand-crafted baseline. A colour + LBP SVM would still be 7–8 points "
     "below the two CNNs on the validation split (97.5 % and 98.9 % macro F1), so the ranking does not change. "
     "I report this as a finding instead of replacing Method 1 after the main comparison was done.")
 ROBUST_TEXT = ("Brightness and occlusion separate the methods clearly. Method 3 loses only 6.2 and 7.7 points of macro F1, "
     "Method 2 loses 27.5 and 30.6, and Method 1 loses 9.8 and 61.1. Occlusion hurts Method 1 most because the grey "
     "square changes the colour histograms that it relies on most (see the ablation), while the CNNs still use the "
-    "86 % of the image that is visible. Brightness hurts the from-scratch CNN more than the SVM: Method 2 has only "
-    "seen EuroSAT's exposure range, while ResNet-18 was pre-trained on photos with very varied exposure. Noise and "
+    "86 % of the image that is visible. Brightness hurts the from-scratch CNN most: Method 2 has only "
+    "seen EuroSAT's exposure range, while ResNet-18 was pre-trained on photos with very varied exposure, and "
+    "the hue histogram of Method 1 barely changes when all pixels are scaled. Noise and "
     "blur break all three models (macro F1 3–11 % under noise, 15–41 % under blur): at 64 × 64 px with 10 m pixels, "
     "a 1.5 px blur removes the fine texture that all methods depend on, and noise with a standard deviation of 0.08 "
     "is large compared with the subtle differences between vegetation classes. Method 3 is the best under every "
@@ -777,11 +779,34 @@ EFF_TEXT = ("Method 2 is by far the cheapest: a 4.5 MB file and 1.2 ms per image
     "and 8× slower than Method 2 because it has 11.2 M parameters and works on 128 × 128 inputs. Method 1 is the worst "
     "trade-off: its model is 14,505 stored training feature vectors (204 MB, larger than the ResNet), and every "
     "prediction must first compute HOG and LBP features and then compare the image with all support vectors "
-    "(17.3 ms per image), while being 13 points less accurate. Peak memory during inference was 732 MB (Method 1), "
-    "1,133 MB (Method 2) and 1,906 MB (Method 3). For the CNNs this includes the PyTorch runtime and is dominated by "
+    "(17.3 ms per image), while being 13 points less accurate. The CNNs' peak memory includes the PyTorch runtime and is dominated by "
     "the activations of a batch of 256 images, so it would be much lower with smaller batches. Trade-off: to label a "
     "large image archive, Method 2 gives nearly the best accuracy at the lowest cost; Method 3 is worth its extra "
-    "cost when robustness matters (bonus item 5).")
+    "cost when robustness matters (bonus item 5). (Table 11 timed the CNNs on the GPU, so its times differ.)")
+# ---------- References ----------
+heading("References", level=1)
+for ref in [
+    "[1] P. Helber, B. Bischke, A. Dengel, D. Borth. “EuroSAT: A Novel Dataset and Deep Learning Benchmark "
+    "for Land Use and Land Cover Classification.” IEEE JSTARS, 12(7):2217–2226, 2019.",
+    "[2] P. Helber et al. “Introducing EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use "
+    "and Land Cover Classification.” IGARSS 2018.",
+    "[3] EuroSAT RGB download: https://zenodo.org/records/7711810 ; project page: https://github.com/phelber/EuroSAT",
+    "[4] N. Dalal, B. Triggs. “Histograms of Oriented Gradients for Human Detection.” CVPR 2005.",
+    "[5] T. Ojala, M. Pietikäinen, T. Mäenpää. “Multiresolution Gray-Scale and Rotation Invariant Texture "
+    "Classification with Local Binary Patterns.” IEEE TPAMI, 24(7):971–987, 2002.",
+    "[6] C. Cortes, V. Vapnik. “Support-Vector Networks.” Machine Learning, 20:273–297, 1995.",
+    "[7] K. He, X. Zhang, S. Ren, J. Sun. “Deep Residual Learning for Image Recognition.” CVPR 2016.",
+
+    "[8] K. Simonyan, A. Zisserman. “Very Deep Convolutional Networks for Large-Scale Image Recognition.” ICLR 2015.",
+    "[9] S. Ioffe, C. Szegedy. “Batch Normalization: Accelerating Deep Network Training by Reducing Internal "
+    "Covariate Shift.” ICML 2015.",
+    "[10] M. Lin, Q. Chen, S. Yan. “Network In Network.” ICLR 2014.",
+    "[11] torchvision ResNet-18 ImageNet weights (ResNet18_Weights.IMAGENET1K_V1): "
+    "https://pytorch.org/vision/stable/models/resnet.html",
+    "[12] PyTorch transfer-learning tutorial: https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html",
+]:
+    para(ref, size=10)
+
 # ---------- 12. Bonus ----------
 abl = pd.read_csv(RES + "bonus_ablation_method1_val.csv")
 rob = pd.read_csv(RES + "bonus_robustness_test.csv")
@@ -790,8 +815,11 @@ rf1 = rob.pivot(index="corruption", columns="method", values="macro_f1") * 100
 CORR_ORDER = ["clean", "Gaussian noise", "Gaussian blur", "Brightness x1.5", "Occlusion 24x24"]
 rf1 = rf1.loc[CORR_ORDER]
 heading("12. Bonus Claims", level=1)
-para("I claim three bonus items. All of them reuse the trained models and the fixed split; their code and "
-     "saved outputs are in the repository.")
+para("I claim three bonus items (5 points each). All of them reuse the trained models and the fixed split; "
+     "their code and saved outputs are in the repository.")
+bullet("Ablation study — removing HOG from Method 1 raises validation macro F1 by 4.7 points; colour is the most useful feature group.", "Item (6) ")
+bullet("Robustness test — four corruptions; Method 3 degrades least, and noise and blur break all three methods.", "Item (5) ")
+bullet("Efficiency analysis — Method 2 is the cheapest (4.5 MB, 1.2 ms per image on CPU) at 0.65 points below Method 3.", "Item (7) ")
 
 heading("Bonus item (6): Ablation study", level=2)
 para("Evidence: 06_bonus_ablation_method1.ipynb, results/bonus_ablation_method1_val.csv. In Method 1 I "
@@ -831,29 +859,6 @@ table([["Method", "Model size", "File size (MB)", "CPU time / image (ms)", "Peak
 para(EFF_TEXT)
 
 
-# ---------- References ----------
-heading("References", level=1)
-for ref in [
-    "[1] P. Helber, B. Bischke, A. Dengel, D. Borth. “EuroSAT: A Novel Dataset and Deep Learning Benchmark "
-    "for Land Use and Land Cover Classification.” IEEE JSTARS, 12(7):2217–2226, 2019.",
-    "[2] P. Helber et al. “Introducing EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use "
-    "and Land Cover Classification.” IGARSS 2018.",
-    "[3] EuroSAT RGB download: https://zenodo.org/records/7711810 ; project page: https://github.com/phelber/EuroSAT",
-    "[4] N. Dalal, B. Triggs. “Histograms of Oriented Gradients for Human Detection.” CVPR 2005.",
-    "[5] T. Ojala, M. Pietikäinen, T. Mäenpää. “Multiresolution Gray-Scale and Rotation Invariant Texture "
-    "Classification with Local Binary Patterns.” IEEE TPAMI, 24(7):971–987, 2002.",
-    "[6] C. Cortes, V. Vapnik. “Support-Vector Networks.” Machine Learning, 20:273–297, 1995.",
-    "[7] K. He, X. Zhang, S. Ren, J. Sun. “Deep Residual Learning for Image Recognition.” CVPR 2016.",
-
-    "[8] K. Simonyan, A. Zisserman. “Very Deep Convolutional Networks for Large-Scale Image Recognition.” ICLR 2015.",
-    "[9] S. Ioffe, C. Szegedy. “Batch Normalization: Accelerating Deep Network Training by Reducing Internal "
-    "Covariate Shift.” ICML 2015.",
-    "[10] M. Lin, Q. Chen, S. Yan. “Network In Network.” ICLR 2014.",
-    "[11] torchvision ResNet-18 ImageNet weights (ResNet18_Weights.IMAGENET1K_V1): "
-    "https://pytorch.org/vision/stable/models/resnet.html",
-    "[12] PyTorch transfer-learning tutorial: https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html",
-]:
-    para(ref, size=10)
 
 os.makedirs("reports/final", exist_ok=True)
 doc.save("reports/final/Final_Report.docx")
