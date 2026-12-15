@@ -17,3 +17,6 @@ reports/**/*.pdf
 reports/**/*.docx
 reports/**/*.pptx
 reports/presentation/speaker_script.md
+# presentation video and slides are submitted on Canvas
+*.mp4
+/EuroSAT_Final_Presentation.pptx
